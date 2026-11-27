@@ -133,8 +133,8 @@ a{color:var(--ember)}
 .grid{--gap:4px;display:grid;grid-template-rows:repeat(4,calc((100vh - 3 * var(--gap)) / 4));grid-auto-columns:calc((100vh - 3 * var(--gap)) / 4);grid-auto-flow:column;gap:var(--gap);height:100vh;background:var(--cream)}
 .tile{margin:0;position:relative;overflow:hidden;background:#2E2C29}
 .tile.empty{background:#2E2C29}
-.t-title{background:var(--cream);display:flex;align-items:center;justify-content:center}
-.g-title{margin:0;font:400 clamp(44px,7vh,72px)/.9 'Ms Madi',var(--script);color:var(--ember)}
+.t-title{background:var(--cream);display:flex;align-items:center;justify-content:center;grid-column:span 2}
+.g-title{margin:0;font:400 clamp(88px,14vh,144px)/.9 'Ms Madi',var(--script);color:var(--ember)}
 .thumb{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;overflow:hidden}
 .thumb img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter .5s ease,transform .6s ease}
 .thumb:hover img,.thumb:focus-visible img{filter:none;transform:scale(1.06)}
@@ -195,6 +195,7 @@ a{color:var(--ember)}
 .contact{display:flex;background:var(--cream);overflow:visible}
 /* kontakt = celé šedé ozubené kolo, formulář uvnitř; kolo mírně zasahuje do galerie */
 .contact-l{--bg:var(--ink-2);width:179vh;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;color:var(--ember)}
+.contact-l::after{content:"";position:absolute;top:0;bottom:0;right:0;background:var(--ink-2);pointer-events:none;display:none}
 .contact-l .disc{position:absolute;width:197vh;height:197vh;left:calc(50% - 98.5vh - 2vh);top:calc(50% - 98.5vh);pointer-events:none;will-change:transform;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
 /* kalamář nad políčkem e-mail: dole lícuje s řádkem nadpisu, vpravo s formulářem */
 .fhead{position:relative}
@@ -244,6 +245,9 @@ form button:hover{background:#F0784A}
   .crafts{flex-direction:column}
   .craft{flex:none;border-left:0;border-top:2px solid rgba(247,242,232,.14);padding:56px 28px 40px}
   .craft img{max-height:300px;margin-top:32px;flex:none;height:auto}
+  .craft{text-align:center;align-items:center}
+  .craft p{margin-left:auto;margin-right:auto}
+  .craft .list{text-align:left;width:fit-content;max-width:100%}
   /* úvod vyplní přesně první obrazovku, bez prázdného pruhu pod ním */
   .hero-l{flex:none;padding:32px 28px 40px;min-height:100vh;min-height:100svh}
   .hero-l .nav{display:none}
@@ -256,12 +260,13 @@ form button:hover{background:#F0784A}
   .what .l .plain{width:100%;padding:24px 12px;flex-direction:column;gap:48px}
   .what .l .stack{width:auto}
   .polaroid img{height:auto;width:min(83vw,395px)}
-  .gallery{width:auto;padding:calc(12vw + 10px) 0 0;flex-direction:column}
-  .g-title{font-size:32px}
+  .gallery{width:auto;padding:calc(12vw + 10px) 0 6vw;flex-direction:column}   /* dole krémový pruh, do kterého zasahuje kolo z kontaktu */
+  .g-title{font-size:64px}
   .gallery .arc3{width:200vw;height:200vw;left:calc(50% - 100vw);top:-174.8vw}
   .grid{grid-template-columns:repeat(3,1fr);grid-template-rows:none;grid-auto-flow:row;grid-auto-columns:auto;height:auto}
   .tile.empty{display:none}
   .tile{aspect-ratio:1}
+  .t-title{aspect-ratio:auto}
   .gallery .next{margin:24px auto 40px}
   .codelam{flex-direction:column}
   .next,.next.end-crafts,.next.on-ember,.next.on-cream,.next.end-gal{position:static;align-self:center;margin:44px auto 32px;transform:rotate(90deg)}
@@ -277,9 +282,14 @@ form button:hover{background:#F0784A}
   .cta{flex-direction:column;text-align:center;margin-top:48px}
   .lbl,.rule{font-size:38px}
   .contact-l,.contact-r{width:100%}
-  .contact-l{padding:32px 16px 32px;background:var(--ink-2);flex-direction:column}
+  .contact-l{padding:calc(11vw + 8px) 16px 32px;background:linear-gradient(to bottom,var(--cream) 11vw,transparent 11vw) var(--ink-2);clip-path:inset(-40vw 0 0 0);flex-direction:column}   /* kolo stojí celé na krémovém pozadí */
   .contact-l .next.end-gal{margin:0 auto 24px}
-  .contact-l .disc{display:none}
+  /* ozubené kolo jen na hraně s galerií: šedý oblouk se zuby vystupuje nahoru přes poslední fotky */
+  .contact-l::after{display:block;left:0;top:11vw}
+  .menu a{font-size:43px}   /* menu na výšku o 1/3 menší (64 → 43 px) */   /* zakryje spodní zuby a jejich stín uvnitř šedé plochy */
+  .contact-l .disc{width:200vw;height:200vw;left:calc(50% - 100vw);top:-14vw;filter:drop-shadow(0 -6px 14px rgba(0,0,0,.35))}
+  .contact-l .next.end-gal{position:relative;top:auto;left:auto}
+  .contact{overflow-x:clip}
   .fhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .fhead .fimg{position:static;width:30vw}
   .contact-l .cbox{width:100%;margin:0}
@@ -531,8 +541,21 @@ form button:hover{background:#F0784A}
     if (ta && ta.scrollHeight > ta.clientHeight) return;            // rolování v textovém poli
     e.preventDefault();
     const k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? track.clientWidth : 1;
-    track.scrollLeft += e.deltaY * k;
+    if (reduce) { track.scrollLeft += e.deltaY * k; return; }
+    // plynulý dojezd: skok kolečka (~100 px = 4° = téměř celý zub) by kolo „stroboskopicky“ zmrazil
+    const max = track.scrollWidth - track.clientWidth;
+    if (wTarget === null) wTarget = track.scrollLeft;
+    wTarget = Math.max(0, Math.min(max, wTarget + e.deltaY * k));
+    if (!wRaf) wRaf = requestAnimationFrame(wStep);
   }, { passive: false });
+  let wTarget = null, wRaf = 0;
+  function wStep() {
+    const cur = track.scrollLeft, d = wTarget - cur;
+    if (Math.abs(d) < 1) { track.scrollLeft = wTarget; wTarget = null; wRaf = 0; return; }
+    track.scrollLeft = cur + Math.sign(d) * Math.max(1, Math.abs(d) * 0.16);
+    if (track.scrollLeft === cur) { wTarget = null; wRaf = 0; return; }   // narazilo na okraj
+    wRaf = requestAnimationFrame(wStep);
+  }
 
   // Klávesy
   window.addEventListener('keydown', e => {
