@@ -79,6 +79,8 @@ a{color:var(--ember)}
 .menu.open a{opacity:1;transform:none;transition:opacity .45s calc(.18s + var(--i,0) * .07s),transform .45s cubic-bezier(.2,.7,.2,1) calc(.18s + var(--i,0) * .07s),color .2s}
 @media (prefers-reduced-motion:reduce){.menu,.menu.open,.menu a,.menu.open a{transition:none}}
 .menu a:hover{color:var(--ember)}
+.menu a.lang{font:500 15px var(--body);letter-spacing:.14em;margin-top:18px;padding:10px 18px;border:1px solid rgba(247,242,232,.35);border-radius:999px}
+.nav a.lang{color:var(--ember)}
 .menu .close{position:absolute;top:22px;right:22px;width:52px;height:52px;border:0;border-radius:50%;background:rgba(247,242,232,.1);color:var(--cream);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s}
 .menu .close:hover,.menu .close:focus-visible{background:var(--ember);color:var(--ink);outline:none}
 .menu-mobile{display:none;position:fixed;top:14px;right:14px;z-index:40;background:none;border:0;width:52px;height:52px;padding:6px;align-items:center;justify-content:center;cursor:pointer}
@@ -99,7 +101,7 @@ a{color:var(--ember)}
 .next.end-crafts{position:absolute;right:2vh;top:50%;margin-top:-4vh;color:var(--ink)}
 .next.on-ember{position:absolute;right:24px;top:50%;margin-top:-4vh;color:var(--ink)}
 .next.on-cream{position:absolute;right:56px;bottom:6vh}
-.next.end-gal{position:absolute;left:-1vh;top:50%;margin-top:-4vh;z-index:5}
+.next.end-gal{position:absolute;left:3.2vh;top:50%;margin-top:-4vh;z-index:5}
 .next.back{transform:scaleX(-1)}
 @keyframes nudge{50%{transform:translateX(10px)}}
 .hero-r{flex:0 0 50vw;min-width:0;background:var(--ink-2);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8vh 3vw 8vh calc(18vh + 3vw);color:var(--cream)}
@@ -111,11 +113,15 @@ a{color:var(--ember)}
 /* Oranžový ozubený přechod do sekce Co dělám: střed kola vpravo za okrajem */
 .crafts .arc2{position:absolute;width:200vh;height:200vh;left:calc(100% - 25.2vh);top:-50vh;pointer-events:none;will-change:transform}
 .craft{flex:0 0 clamp(380px,30vw,520px);display:flex;flex-direction:column;padding:11vh 44px 6vh;border-left:2px solid rgba(247,242,232,.14)}
-.craft .no{font:400 clamp(56px,8.5vh,80px)/.8 'Ms Madi',var(--script);color:var(--ember);margin-bottom:-.1em}
+.craft .no{font:400 clamp(32px,4.8vh,45px)/.8 'Ms Madi',var(--script);color:var(--ember);margin-bottom:.13em}
 .craft h2{font-size:var(--h2);margin:.25em 0 .45em}
 .craft p{max-width:380px;color:#DCD5C8}
 .craft img{margin-top:auto;flex:1 1 0;min-height:14vh;max-height:40vh;width:100%;object-fit:contain;object-position:center bottom}
 .craft .lead{color:var(--cream);font-weight:500;margin-bottom:.8em}
+/* vše na střed (číslo, nadpis, úvodní věta); seznam jako blok na střed, řádky vlevo kvůli odrážkám */
+.craft{text-align:center;align-items:center}
+.craft p{margin-left:auto;margin-right:auto}
+.craft .list{text-align:left;width:fit-content;max-width:100%}
 .list{list-style:none;margin:0 0 3vh;padding:0;display:grid;gap:.45em;color:#DCD5C8;font-size:.94em;line-height:1.45}
 .list li{position:relative;padding-left:22px}
 .list li::before{content:"";position:absolute;left:2px;top:.5em;width:8px;height:8px;background:var(--ember);transform:rotate(45deg)}
@@ -248,9 +254,6 @@ form button:hover{background:#F0784A}
   .crafts{flex-direction:column}
   .craft{flex:none;border-left:0;border-top:2px solid rgba(247,242,232,.14);padding:56px 28px 40px}
   .craft img{max-height:300px;margin-top:32px;flex:none;height:auto}
-  .craft{text-align:center;align-items:center}
-  .craft p{margin-left:auto;margin-right:auto}
-  .craft .list{text-align:left;width:fit-content;max-width:100%}
   /* úvod vyplní přesně první obrazovku, bez prázdného pruhu pod ním */
   .hero-l{flex:none;padding:32px 28px 40px;min-height:100vh;min-height:100svh}
   .hero-l .nav{display:none}
@@ -332,6 +335,7 @@ form button:hover{background:#F0784A}
   <a style="--i:3" href="#o-mne">O mně</a>
   <a style="--i:4" href="#galerie">Galerie</a>
   <a style="--i:5" href="#kontakt">Kontakt</a>
+  <a class="lang" style="--i:6" href="en.html" hreflang="en" lang="en">English</a>
 </nav>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Zvětšená fotka">
@@ -353,6 +357,7 @@ form button:hover{background:#F0784A}
       <a href="#o-mne">O mně</a>
       <a href="#galerie">Galerie</a>
       <a href="#kontakt">Kontakt</a>
+      <a class="lang" href="en.html" hreflang="en" lang="en">EN</a>
     </nav>
     <div class="brand">
       <h1 class="brand-h"><img class="logo" src="img/logo-dark.png" alt="Filip Nechala – kovářství a restaurátorství" width="555" height="599"></h1>
@@ -371,28 +376,28 @@ form button:hover{background:#F0784A}
   </div>
   <div class="crafts" id="obory">
     <article class="craft">
-      <span class="no">1</span>
+      <span class="no">1.</span>
       <h2 class="display">Kovařina</h2>
       <p class="lead">Ruční kování na výhni – od drobného kování po velké brány.</p>
       <ul class="list"><li>Brány a&nbsp;ploty, i&nbsp;historické do starých klášterů a&nbsp;památek</li><li>Mříže, zábradlí a&nbsp;kování podle předlohy nebo na přání</li><li>Kované plastiky a&nbsp;umělecké prvky</li><li>Broušení a&nbsp;úprava kamenického nářadí</li></ul>
       <img src="img/kovarina.webp" class="sm" alt="Kovadlina s kladivem" width="820" height="457" loading="lazy">
     </article>
     <article class="craft">
-      <span class="no">2</span>
+      <span class="no">2.</span>
       <h2 class="display">Strojařina</h2>
       <p class="lead">Díly, které už nikde nekoupíte, vyrobím podle vzorku nebo výkresu.</p>
       <ul class="list"><li>Soustružení a&nbsp;frézování přesných dílů</li><li>Řezání na laseru</li><li>Výroba cedulí, tabulek a&nbsp;nápisů</li><li>Hřídele, čepy, ozubená kola a&nbsp;náhradní díly</li></ul>
       <img src="img/strojarina.webp" alt="Starý soustruh s řemenovým pohonem" width="820" height="392" loading="lazy">
     </article>
     <article class="craft">
-      <span class="no">3</span>
+      <span class="no">3.</span>
       <h2 class="display">Hodinové stroje</h2>
       <p class="lead">Kostelní a&nbsp;věžní hodiny vracím do chodu – stroj i&nbsp;ciferník.</p>
       <ul class="list"><li>Opravy a&nbsp;restaurování kostelních hodin</li><li>Renovace ciferníků včetně zlacení</li><li>Výroba dílů, které už opravit nejde</li><li>Seřízení, osazení a&nbsp;následný servis</li></ul>
       <img src="img/hodiny.webp" alt="Hodinový stroj s ciferníkem a ozubenými koly" width="820" height="538" loading="lazy">
     </article>
     <article class="craft">
-      <span class="no">4</span>
+      <span class="no">4.</span>
       <h2 class="display">Restaurování</h2>
       <p class="lead">Vystudovaný restaurátor s&nbsp;kulatým razítkem.</p>
       <ul class="list"><li>Restaurování kovových památek a&nbsp;starožitností</li><li>Truhly, zámky, kování i&nbsp;sakrální předměty</li><li>Konzervace a&nbsp;doplnění chybějících částí</li><li>Restaurátorská zpráva a&nbsp;dokumentace</li></ul>
@@ -574,6 +579,21 @@ form button:hover{background:#F0784A}
     if (e.key in map) { e.preventDefault(); track.scrollBy({ left: map[e.key], behavior: reduce ? 'auto' : 'smooth' }); }
   });
 
+  // Pomalejší plynulý přejezd na sekci (nativní 'smooth' je moc rychlý); delší cesta = o něco delší jízda
+  let glideRaf = 0;
+  const stopGlide = () => { cancelAnimationFrame(glideRaf); glideRaf = 0; };
+  ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, stopGlide, { passive: true }));
+  function glide(get, set, to, screen) {
+    stopGlide();
+    const from = get(), dist = to - from;
+    if (reduce || !dist) { set(to); return; }
+    const dur = Math.min(1900, 1100 + Math.abs(dist) / screen * 160);
+    const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const t0 = performance.now();
+    const step = now => { const p = Math.min(1, (now - t0) / dur); set(from + dist * ease(p)); glideRaf = p < 1 ? requestAnimationFrame(step) : 0; };
+    glideRaf = requestAnimationFrame(step);
+  }
+
   // Odkazy na kotvy: plynule do strany (na mobilu dolů)
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href').slice(1);
@@ -581,8 +601,8 @@ form button:hover{background:#F0784A}
     menu.classList.remove('open');
     if (!el) return;
     e.preventDefault();
-    if (horizontal()) track.scrollTo({ left: targetLeft(el), behavior: reduce ? 'auto' : 'smooth' });
-    else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    if (horizontal()) glide(() => track.scrollLeft, v => { track.scrollLeft = v; }, targetLeft(el), innerWidth);
+    else glide(() => scrollY, v => scrollTo(0, v), el.getBoundingClientRect().top + scrollY, innerHeight);
     // v náhledu (sandbox / about:srcdoc) změna adresy není povolená – ignorovat
     try { history.replaceState(null, '', '#' + id); } catch (err) {}
   }));
@@ -681,6 +701,19 @@ form button:hover{background:#F0784A}
   track.addEventListener('scroll', onScroll);
   window.addEventListener('scroll', onScroll);
   window.addEventListener('resize', onScroll);
+  // Velké nadpisy na výšku nesmí jít přes okraj (záložní písmo bývá širší než Big Shoulders) – případně se zmenší
+  const fitEls = [...document.querySelectorAll('.intro h2, .craft h2')];
+  const fitIntro = () => fitEls.forEach(h => {
+    h.style.fontSize = '';
+    if (horizontal()) return;
+    const box = h.closest('.craft, .hero-r'), cs = getComputedStyle(box);
+    const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const rg = document.createRange(); rg.selectNodeContents(h);
+    const need = rg.getBoundingClientRect().width;
+    if (need > avail) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * avail / need * 0.98) + 'px';
+  });
+  fitIntro(); window.addEventListener('resize', fitIntro);
+  if (document.fonts) document.fonts.ready.then(fitIntro);
 
   // Přímý odkaz s kotvou (např. …#kontakt)
   if (location.hash && horizontal()) {
