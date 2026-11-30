@@ -702,7 +702,7 @@ form button:hover{background:#F0784A}
   const inView = b => { const r = b.getBoundingClientRect(); return r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
   const openLb = i => {
     if (busy) return; busy = true; idx = i; const b = thumbs[i], c = cards[i];
-    lb.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+    lb.classList.add('open');
     cards.forEach(k => k.style.transition = 'none');
     layout(); setBg();
     const sides = cards.filter((k, j) => j !== i); sides.forEach(k => k.style.opacity = 0);
@@ -728,7 +728,6 @@ form button:hover{background:#F0784A}
     setTimeout(() => {
       lb.classList.remove('open', 'show'); lb.style.opacity = lb.style.transition = '';
       cards.forEach(k => k.style.transition = '');
-      document.documentElement.style.overflow = '';
       busy = false; b.focus({ preventScroll: true });
     }, T1 + T2 + 20);
   };
@@ -743,6 +742,8 @@ form button:hover{background:#F0784A}
   btnPrev.addEventListener('click', e => { e.stopPropagation(); step(-1); });
   btnNext.addEventListener('click', e => { e.stopPropagation(); step(1); });
   lb.addEventListener('click', e => { if (e.target === lb || e.target === stage) closeLb(); });
+  // stránka pod otevřenou galerií se nesmí hýbat (overflow:hidden na <html> na mobilu skočil na úvod)
+  ['touchmove', 'wheel'].forEach(ev => lb.addEventListener(ev, e => e.preventDefault(), { passive: false }));
   let sx = null, sy = 0;                       // přejetí prstem do strany
   lb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   lb.addEventListener('touchend', e => {
