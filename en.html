@@ -59,7 +59,13 @@ a{color:var(--ember)}
 /* Boční lišta (pevná) */
 .rail{position:fixed;top:0;bottom:0;left:0;width:var(--rail);z-index:20;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:40px 0;transform:translateX(-100%);transition:transform .35s ease}
 .rail-on .rail{transform:none;box-shadow:8px 0 24px rgba(0,0,0,.18)}
-.rail .mark{width:44px;height:44px}
+.rail .home{position:relative;display:block;width:44px;height:44px}
+.rail .home img{position:absolute;inset:0;width:100%;height:100%}
+/* ozubené kolo loga se při najetí točí (zastaví se tam, kde je – nevrací se skokem), písmena FN stojí */
+.rail .home .gear{animation:spin 4s linear infinite;animation-play-state:paused}
+.rail .home:hover .gear,.rail .home:focus-visible .gear{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rail .home .gear{animation:none}}
 .burger{background:none;border:0;width:48px;height:48px;padding:8px;cursor:pointer}
 /* ikona menu: barva podle plochy pod ní (JS přepíná .on-dark) */
 .navicon{color:var(--ink-2);transition:color .3s}
@@ -91,7 +97,17 @@ a{color:var(--ember)}
 .hero-l{flex:0 0 50vw;min-width:0;background:var(--cream);padding:48px 72px 40px;display:flex;flex-direction:column}
 .hero-l .brand{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6vh}
 .brand-h{margin:0;width:100%;display:flex;justify-content:center}
-.hero-l .logo{width:min(440px,80%,52vh);height:auto}
+.hero-l .logo{display:block;position:relative;width:min(440px,80%,52vh);height:auto}
+.hero-l .logo img{display:block;width:100%;height:auto}
+/* po načtení se ozubené kolo loga rychle roztočí a pomalu doběhne (3,6 s); 1080° = zuby skončí na stejném místě */
+.hero-l .logo .logo-gear{position:absolute;inset:0;transform-origin:50.36% 33.64%}
+.hero-l .logo.spin .logo-gear{animation:logo-spin 3.6s cubic-bezier(.12,.7,.25,1) .25s both}
+/* písmena FN se při roztočení rozsvítí do oranžova a se zpomalováním zhasnou */
+.hero-l .logo .logo-glow{position:absolute;inset:0;opacity:0;pointer-events:none;filter:drop-shadow(0 0 10px rgba(224,102,47,.75))}
+.hero-l .logo.spin .logo-glow{animation:logo-glow 3.6s linear .25s both}
+@keyframes logo-glow{0%{opacity:0}10%{opacity:1}35%{opacity:1}80%{opacity:0}100%{opacity:0}}
+@keyframes logo-spin{from{transform:rotate(0)}to{transform:rotate(1080deg)}}
+@media (prefers-reduced-motion:reduce){.hero-l .logo .logo-gear,.hero-l .logo .logo-glow{animation:none}}
 .hand{width:clamp(80px,12.667vh,120px);aspect-ratio:1116/541;animation:nudge 1.6s ease-in-out infinite}
 /* Ukazující ruka = odkaz na další sekci */
 .next{display:inline-flex;color:var(--ember);z-index:4;transition:scale .2s;border-radius:4px}
@@ -323,7 +339,7 @@ form button:hover{background:#F0784A}
 <div class="progress" aria-hidden="true"><i></i></div>
 
 <aside class="rail">
-  <img class="mark" src="img/mark-cream.png" alt="">
+  <a class="home" href="#uvod" aria-label="Back to the top"><img class="gear" src="img/mark-cream-gear.png" alt=""><img src="img/mark-cream-core.png" alt=""></a>
   <button class="burger navicon on-dark" aria-label="Open menu" data-open><svg width="32" height="32" aria-hidden="true"><use href="#burger"/></svg></button>
 </aside>
 
@@ -360,7 +376,7 @@ form button:hover{background:#F0784A}
       <a class="lang" href="index.html" hreflang="cs" lang="cs">CZ</a>
     </nav>
     <div class="brand">
-      <h1 class="brand-h"><img class="logo" src="img/logo-dark-en.png" alt="Filip Nechala – blacksmithing and restoration" width="555" height="599"></h1>
+      <h1 class="brand-h"><span class="logo spin"><img class="logo-gear" src="img/logo-gear.png" alt="" width="555" height="599"><img src="img/logo-rest-en.png" alt="Filip Nechala – blacksmithing and restoration" width="555" height="599"><img class="logo-glow" src="img/logo-fn-ember.png" alt="" width="555" height="599"></span></h1>
       <a class="next in-flow" href="#obory" aria-label="Next section: What I do"><svg class="hand" aria-hidden="true"><use href="#hand"/></svg></a>
     </div>
   </div>
@@ -701,6 +717,21 @@ form button:hover{background:#F0784A}
   track.addEventListener('scroll', onScroll);
   window.addEventListener('scroll', onScroll);
   window.addEventListener('resize', onScroll);
+  // Kolo v logu na úvodu: po kliknutí na „Úvod“ (menu, logo v liště, prst) se znovu roztočí, jakmile úvod dojede na obrazovku
+  const logoGear = document.querySelector('.hero-l .logo');
+  if (logoGear && 'IntersectionObserver' in window) {
+    let pending = false, visible = true;
+    const respin = () => { pending = false; logoGear.classList.remove('spin'); void logoGear.offsetWidth; logoGear.classList.add('spin'); };
+    new IntersectionObserver(([e]) => {
+      visible = e.intersectionRatio >= 0.6;
+      if (visible && pending) respin();
+    }, { threshold: [0, 0.6] }).observe(logoGear);
+    document.addEventListener('click', e => {
+      if (!e.target.closest('a[href="#uvod"]')) return;
+      pending = true;
+      if (visible) setTimeout(() => { if (pending && visible) respin(); }, 50);
+    });
+  }
   // Velké nadpisy na výšku nesmí jít přes okraj (záložní písmo bývá širší než Big Shoulders) – případně se zmenší
   const fitEls = [...document.querySelectorAll('.intro h2, .craft h2')];
   const fitIntro = () => fitEls.forEach(h => {
