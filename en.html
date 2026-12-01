@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="geartrain">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -73,7 +73,10 @@ a{color:var(--ember)}
 .navicon svg{display:block}
 
 /* Navigace */
-.nav{display:flex;flex-wrap:wrap;gap:32px;font:500 15px var(--body);letter-spacing:.14em;text-transform:uppercase}
+.nav{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:24px;white-space:nowrap;font:500 15px var(--body);letter-spacing:.14em;text-transform:uppercase}
+/* navigace se nezalamuje: když se nevejde do řádku, schová se a místo ní je ikona menu vpravo nahoře */
+.nav-tight .hero-l .nav{visibility:hidden}
+.nav-tight:not(.rail-on) .menu-mobile{display:flex}
 .nav a{color:var(--ink);text-decoration:none;padding-bottom:4px;border-bottom:3px solid transparent}
 .nav a:hover,.nav a[aria-current]{border-color:var(--ember)}
 
@@ -108,6 +111,13 @@ a{color:var(--ember)}
 @keyframes logo-glow{0%{opacity:0}10%{opacity:1}35%{opacity:1}80%{opacity:0}100%{opacity:0}}
 @keyframes logo-spin{from{transform:rotate(0)}to{transform:rotate(1080deg)}}
 @media (prefers-reduced-motion:reduce){.hero-l .logo .logo-gear,.hero-l .logo .logo-glow{animation:none}}
+/* Soukolí (html.geartrain): kolem loga šedá kola v záběru; po načtení rychlé roztočení s rozžhaveným FN, kola pak zůstávají */
+.geartrain .hero-l{overflow:clip}
+.geartrain .hero-l .logo{overflow:visible}
+.geartrain .hero-l .nav{position:relative;z-index:2}
+.geartrain .hero-l .logo.spin .logo-gear,.geartrain .hero-l .logo.spin .logo-glow{animation:none}
+.geartrain .hero-l .logo .train{position:absolute;pointer-events:none;overflow:visible}
+.geartrain .hero-l .logo .train g{transform-box:view-box}
 .hand{width:clamp(80px,12.667vh,120px);aspect-ratio:1116/541;animation:nudge 1.6s ease-in-out infinite}
 /* Ukazující ruka = odkaz na další sekci */
 .next{display:inline-flex;color:var(--ember);z-index:4;transition:scale .2s;border-radius:4px}
@@ -568,6 +578,8 @@ form button:hover{background:#F0784A}
     return x > 1 ? x - document.querySelector('.rail').offsetWidth : 0;
   };
   const horizontal = () => matchMedia('(min-width: 861px)').matches;
+  const navFit = () => document.body.classList.toggle('nav-tight', horizontal() && heroNav.scrollWidth > heroNav.clientWidth + 1);
+  navFit(); window.addEventListener('resize', navFit); if (document.fonts) document.fonts.ready.then(navFit);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Kolečko myši (svislý pohyb) -> vodorovný posun
@@ -777,11 +789,120 @@ form button:hover{background:#F0784A}
   track.addEventListener('scroll', onScroll);
   window.addEventListener('scroll', onScroll);
   window.addEventListener('resize', onScroll);
+  // Soukolí kolem loga (html.geartrain). Rozměry v pixelech obrázku loga (555×599), střed kola loga 279.5/201.5,
+  // zuby loga: 12, obdélníkové 44 px široké, pata 160, špička 201 → rozteč 94.2 px; ostatní kola mají stejný zub, takže zabírají.
+  if (document.documentElement.classList.contains('geartrain')) {
+    const logo = document.querySelector('.hero-l .logo'), lg = logo.querySelector('.logo-gear'), glow = logo.querySelector('.logo-glow');
+    const P = 2 * Math.PI * 180.5 / 12, TW = 44, CX = 279.5, CY = 201.5, NS = 'http://www.w3.org/2000/svg';
+    const rp = z => z * P / (2 * Math.PI);
+    const gearPath = z => {                    // obdélníkové zuby jako u loga + otvor uprostřed
+      const r = rp(z), R0 = r - 20.5, R1 = r + 20.5, hw = TW / 2; let d = '';
+      for (let k = 0; k < z; k++) {
+        const a = k * 2 * Math.PI / z, a0 = Math.asin(hw / R0), a1 = Math.asin(hw / R1), an = (k + 1) * 2 * Math.PI / z;
+        const pt = (rr, aa) => `${(rr * Math.sin(aa)).toFixed(1)} ${(-rr * Math.cos(aa)).toFixed(1)}`;
+        d += (k ? 'L' : 'M') + pt(R0, a - a0) + 'L' + pt(R1, a - a1) + 'L' + pt(R1, a + a1) + 'L' + pt(R0, a + a0);
+        d += `A${R0} ${R0} 0 0 1 ` + pt(R0, an - a0);
+      }
+      const h = Math.max(18, R0 * 0.42);
+      return d + `Z M0 ${-h}A${h} ${h} 0 1 0 0 ${h}A${h} ${h} 0 1 0 0 ${-h}Z`;
+    };
+    // soukolí: [počet zubů, rodič, směr od rodiče ve stupních (0 = nahoru, po směru hodin)]
+    // [zuby, rodič, směr]; 'v' = jen na výšku (na šířku by přesahovala levou půlku úvodu) – vyvažují velké kolo vlevo
+    const spec = [[18, 0, -72], [8, 0, 78], [7, 1, -18], [6, 2, -20], [6, 1, -128], [13, 2, 125, 'v'], [7, 6, 40, 'v']];   // kola vpravo se vejdou do levé půlky úvodu
+    const G = [{ z: 12, x: CX, y: CY, ph: 0, par: -1 }];
+    spec.forEach(([z, par, th, v]) => {
+      const p = G[par], d = rp(p.z) + rp(z), a = th * Math.PI / 180;
+      G.push({ z, par, th, v: !!v, x: p.x + d * Math.sin(a), y: p.y - d * Math.cos(a) });
+    });
+    const xs = G.map(g => [g.x - rp(g.z) - 30, g.x + rp(g.z) + 30]).flat(), ys = G.map(g => [g.y - rp(g.z) - 30, g.y + rp(g.z) + 30]).flat();
+    const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'train'); svg.setAttribute('viewBox', `${bx} ${by} ${bw} ${bh}`); svg.setAttribute('aria-hidden', 'true');
+    Object.assign(svg.style, { left: bx / 555 * 100 + '%', top: by / 599 * 100 + '%', width: bw / 555 * 100 + '%', height: bh / 599 * 100 + '%' });
+    G.slice(1).forEach((g, i) => {
+      const o = document.createElementNS(NS, 'g'), p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', gearPath(g.z)); p.setAttribute('fill', '#2A2825'); p.setAttribute('fill-rule', 'evenodd');
+      o.append(p); svg.append(o); g.el = o; g.i = i;
+    });
+    logo.prepend(svg);
+    const ease = x => -(Math.cos(Math.PI * x) - 1) / 2, clamp = x => Math.max(0, Math.min(1, x));
+    const bez = (x1, y1, x2, y2) => x => {    // CSS cubic-bezier v JS (stejná křivka jako dřívější rychlé roztočení)
+      let u = x; for (let k = 0; k < 8; k++) {
+        const bx = 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3 - x;
+        const dx = 3 * x1 * (1 - u) ** 2 + 6 * (x2 - x1) * u * (1 - u) + 3 * (1 - x2) * u * u;
+        if (Math.abs(bx) < 1e-5 || !dx) break; u = clamp(u - bx / dx);
+      }
+      return 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
+    };
+    const spin = bez(.12, .7, .25, 1), glowAt = u => u < .1 ? u / .1 : u < .35 ? 1 : u < .8 ? 1 - (u - .35) / .45 : 0;
+    const D0 = 250, T = 3600; let raf = 0, t0 = 0, shown = false;
+    const place = (phA, t) => {
+      G[0].ph = phA;
+      for (let i = 1; i < G.length; i++) {      // fáze z rodiče: zub proti mezeře v místě záběru
+        const g = G[i], p = G[g.par];
+        g.ph = -(p.z / g.z) * (p.ph - g.th) + g.th + 180 + 180 / g.z;
+        const tin = shown ? 1 : clamp((t - (i - 1) * 80) / 500);   // kola naskočí jen poprvé, pak už zůstávají
+        g.el.setAttribute('transform', `translate(${g.x} ${g.y}) rotate(${g.ph}) scale(${0.82 + 0.18 * ease(tin)})`);
+        g.el.style.opacity = 0.42 * ease(tin);  // šedá: barva loga s 42% krytím
+        g.el.style.display = g.v && horizontal() ? 'none' : '';
+      }
+      lg.style.transform = `rotate(${phA}deg)`;
+    };
+    // úhel kola loga = roztočení + pohyby v nečinnosti + posun stránky (jiný převod než kola v pozadí sekcí: 0,015 °/px proti 0,04 °/px)
+    let animPh = 0, idlePh = 0, idleRaf = 0, rq = 0;
+    const scrollPh = () => reduce ? 0 : (horizontal() ? track.scrollLeft : scrollY) * 0.015;
+    const total = () => animPh + idlePh + scrollPh();
+    const render = () => { rq = 0; place(total(), 1e9); };
+    const frame = now => {
+      const t = now - t0, u = clamp((t - D0) / T);
+      animPh = 1080 * spin(u); place(total(), t);
+      glow.style.opacity = glowAt(u);
+      if (u < 1) raf = requestAnimationFrame(frame);
+      else { shown = true; animPh = 0; render(); glow.style.opacity = 0; raf = 0; }
+    };
+    const onMove = () => { if (shown && !raf && !rq) rq = requestAnimationFrame(render); };
+    track.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove);
+    if (reduce) { shown = true; render(); }   // bez animací: kola jen stojí kolem loga
+    else {
+      window.gearTrain = () => { cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(frame); };
+      window.gearTrain();
+      // nečinnost: po 5 s soukolí začne „pracovat“ podle programu – pozvolný náběh, na konci kola dosednou do záběru
+      // (malý překmit a usazení). Zub kola loga = 30°. Program se opakuje; činnost na stránce ho pozastaví.
+      const settle = bez(.55, 0, .3, 1.28);   // pomalý rozjezd, krátký překmit přes cíl a návrat
+      const nudge = (teeth, my) => new Promise(res => {
+        const deg = teeth * 30, ms = 520 + 330 * Math.abs(teeth), from = idlePh, s0 = performance.now();
+        const st = now => {
+          const u = clamp((now - s0) / ms); idlePh = from + deg * settle(u);
+          if (!raf) place(total(), 1e9);
+          if (u < 1) idleRaf = requestAnimationFrame(st); else { idlePh = from + deg; idleRaf = 0; res(); }
+        };
+        idleRaf = requestAnimationFrame(st);
+      });
+      // [čekání před pohybem v ms, o kolik zubů (záporně = zpět)]
+      const PROG = [[5000, 2], [1000, 1], [10000, -1], [8000, 2], [900, 2], [6000, -1], [700, -1],
+                    [9000, 3], [5000, 1], [1200, -1], [1200, 1], [7000, -2], [11000, 1], [800, 1], [800, 1]];
+      let pi = 0, idleT = 0, seq = 0;
+      const run = async my => {
+        if (my !== seq) return;
+        if (raf || !shown) { idleT = setTimeout(() => run(my), 1000); return; }
+        await nudge(PROG[pi][1], my);
+        pi = (pi + 1) % PROG.length;
+        if (my === seq) idleT = setTimeout(() => run(my), PROG[pi][0]);
+      };
+      const arm = () => { clearTimeout(idleT); const my = ++seq; idleT = setTimeout(() => run(my), Math.max(5000, PROG[pi][0])); };
+      ['scroll', 'wheel', 'keydown', 'pointerdown', 'pointermove', 'touchstart'].forEach(ev => window.addEventListener(ev, arm, { passive: true }));
+      track.addEventListener('scroll', arm, { passive: true });
+      arm();
+    }
+  }
+
   // Kolo v logu na úvodu: po kliknutí na „Úvod“ (menu, logo v liště, prst) se znovu roztočí, jakmile úvod dojede na obrazovku
   const logoGear = document.querySelector('.hero-l .logo');
   if (logoGear && 'IntersectionObserver' in window) {
     let pending = false, visible = true;
-    const respin = () => { pending = false; logoGear.classList.remove('spin'); void logoGear.offsetWidth; logoGear.classList.add('spin'); };
+    const respin = () => { pending = false; if (window.gearTrain) return window.gearTrain(); logoGear.classList.remove('spin'); void logoGear.offsetWidth; logoGear.classList.add('spin'); };
     new IntersectionObserver(([e]) => {
       visible = e.intersectionRatio >= 0.6;
       if (visible && pending) respin();
